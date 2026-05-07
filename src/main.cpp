@@ -59,7 +59,7 @@ void loop() {
       Serial.println(": Error: Could not read temperature data");
     }
   }
-  if (maxTemp != -1.0) {
+  if (maxTemp != -1.0) { 
     Serial.print("Max Temperature: ");
     Serial.print(maxTemp);
     Serial.println("°C");
