@@ -4,6 +4,18 @@
 
 #define ONE_WIRE_BUS 2
 #define FAN_PIN 3
+#define BATT_TURN_ON 4
+#define BAT_PIN A3
+
+#define R1 303000.0
+#define R2 11840.0
+
+#define VREF 1.09776514
+#define COUNT_OF_CYCLES 16
+#define CELL_COUNT 6
+#define MIN_CELL_VOLTAGE 2.8
+
+#define DIVIDER ((R1 + R2) / R2) 
 
 
 OneWire oneWire(ONE_WIRE_BUS);
@@ -11,9 +23,20 @@ DallasTemperature sensors(&oneWire);
 int numberOfDevices; // Number of temperature devices found
 
 #define temp_turn_on 65.0
-#define temp_turn_off 55.0
+#define temp_turn_off 50.0
 
-
+float readBatteryVoltage() {
+  long sum = 0;
+  analogRead(BAT_PIN);  
+  for (int i = 0; i < COUNT_OF_CYCLES; i++) {
+    if (i >= 2) {
+      sum += analogRead(BAT_PIN);
+    }
+    delay(2);
+  }
+  float vout = (sum / ((float)(COUNT_OF_CYCLES - 2)) / 1023.0) * VREF;
+  return vout * DIVIDER;
+}
 
 void setup() {
   Serial.begin(9600);
@@ -25,8 +48,10 @@ void setup() {
   Serial.print(numberOfDevices, DEC);
   Serial.println(" devices.");
   pinMode(FAN_PIN, OUTPUT); // Sets pin 3 as output
-  digitalWrite(FAN_PIN, LOW); // Turns the fan off
-
+  pinMode(BATT_TURN_ON, OUTPUT); // Sets pin 4 as output
+  digitalWrite(BATT_TURN_ON, HIGH); // Turns the battery on
+  digitalWrite(FAN_PIN, LOW); // Ensure the fan is off at startup
+  analogReference(INTERNAL);   
 }
 
 void loop() {
@@ -73,7 +98,19 @@ void loop() {
   } else {
     Serial.println("No valid temperature readings found.");
   }
+
+  float batteryVoltage = readBatteryVoltage();
+  Serial.print("Battery Voltage: ");
+  Serial.print(batteryVoltage);
+  Serial.println("V");
+  if (batteryVoltage < MIN_CELL_VOLTAGE * CELL_COUNT) {
+    Serial.println("Battery voltage is low!");
+    digitalWrite(BATT_TURN_ON, LOW); // Turns the battery off
+  } else {
+    digitalWrite(BATT_TURN_ON, HIGH); // Keeps the battery on
+  }
   delay(1000);
+
 }
 
 
