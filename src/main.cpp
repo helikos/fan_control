@@ -21,6 +21,7 @@
 OneWire oneWire(ONE_WIRE_BUS);
 DallasTemperature sensors(&oneWire);
 int numberOfDevices; // Number of temperature devices found
+bool turnedOffBattery = false;
 
 #define temp_turn_on 65.0
 #define temp_turn_off 50.0
@@ -52,6 +53,8 @@ void setup() {
   digitalWrite(BATT_TURN_ON, HIGH); // Turns the battery on
   digitalWrite(FAN_PIN, LOW); // Ensure the fan is off at startup
   analogReference(INTERNAL);   
+  turnedOffBattery = false;
+
 }
 
 void loop() {
@@ -103,12 +106,11 @@ void loop() {
   Serial.print("Battery Voltage: ");
   Serial.print(batteryVoltage);
   Serial.println("V");
-  if (batteryVoltage < MIN_CELL_VOLTAGE * CELL_COUNT) {
+  if (batteryVoltage < MIN_CELL_VOLTAGE * CELL_COUNT && !turnedOffBattery) {
     Serial.println("Battery voltage is low!");
     digitalWrite(BATT_TURN_ON, LOW); // Turns the battery off
-  } else {
-    digitalWrite(BATT_TURN_ON, HIGH); // Keeps the battery on
-  }
+    turnedOffBattery = true;
+  } 
   delay(1000);
 
 }
