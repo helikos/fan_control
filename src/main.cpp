@@ -7,10 +7,10 @@
 #define BATT_TURN_ON 4
 #define BAT_PIN A3
 
-#define R1 303000.0
-#define R2 11840.0
+#define R1 300000.0
+#define R2 12000.0
 
-#define VREF 1.09776514
+#define VREF 1.105021443
 #define COUNT_OF_CYCLES 16
 #define CELL_COUNT 6
 #define MIN_CELL_VOLTAGE 2.8
@@ -40,6 +40,11 @@ float readBatteryVoltage() {
 }
 
 void setup() {
+  pinMode(BATT_TURN_ON, OUTPUT); // Sets pin 4 as output
+  digitalWrite(BATT_TURN_ON, HIGH); // Turns the battery on
+  pinMode(FAN_PIN, OUTPUT); // Sets pin 3 as output
+  digitalWrite(FAN_PIN, LOW); // Ensure the fan is off at startup
+
   Serial.begin(9600);
   Serial.println("Dallas Temperature IC Control Library Simple Demo");
   sensors.begin(); // Start up the library
@@ -48,10 +53,6 @@ void setup() {
   Serial.print("Locating devices... Found ");
   Serial.print(numberOfDevices, DEC);
   Serial.println(" devices.");
-  pinMode(FAN_PIN, OUTPUT); // Sets pin 3 as output
-  pinMode(BATT_TURN_ON, OUTPUT); // Sets pin 4 as output
-  digitalWrite(BATT_TURN_ON, HIGH); // Turns the battery on
-  digitalWrite(FAN_PIN, LOW); // Ensure the fan is off at startup
   analogReference(INTERNAL);   
   turnedOffBattery = false;
 
